@@ -103,7 +103,7 @@ version to name. No exploitation of any item below was recorded.
   ([#27](https://github.com/flashctrl/flashDK/pull/27), `88be469`)
 - **Docs**: Rebuilt this changelog with types, references and reasons, and corrected
   `security.md`, `SECURITY.md` and `credits.md`, which still described the removed
-  login and cleartext-only transports. (the pull request that adds this entry)
+  login and cleartext-only transports. ([#30](https://github.com/flashctrl/flashDK/pull/30))
 
 ## Work before 2026-11-26, never released (reconstructed from git history)
 
