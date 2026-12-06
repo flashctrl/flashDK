@@ -3,3 +3,4 @@
 url 2.5.9 security fix for RUSTSEC-2026-0592 (stack overflow in Url::origin)
 form_urlencoded 1.2.3 required by the url 2.5.9 security fix
 cookie 0.18.3 security fix for RUSTSEC-2026-0594 (repeating private-cookie nonces)
+pin-project-lite 0.2.19 every older release is yanked (cargo-deny yanked advisory); drop once 7 days old, 2026-12-09
