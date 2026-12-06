@@ -17,27 +17,33 @@ scale, named here so the omission is deliberate rather than overlooked.
 ## Per-vendor transport security
 
 The four target devices do not offer comparable security by default, and the SDK
-is built to report that honestly rather than present one uniform "connected"
-state.
+reports what each connection actually used rather than showing one uniform
+"connected" state.
 
 | Vendor | Transport | What protects it |
 |---|---|---|
-| PiKVM | HTTPS | A self-signed certificate, pinned trust-on-first-use by this SDK (see below). Real transport encryption once pinned. |
-| NanoKVM | Plain HTTP | Nothing. Credentials and HID input cross the network in the clear. The device's login flow obfuscates the password with a hardcoded, publicly-known AES key over that same unencrypted connection, which is not meaningful protection against anyone who can already observe the traffic. |
-| JetKVM | HTTP signaling, then WebRTC | Signaling itself is unauthenticated by transport; the actual HID and video traffic is protected by WebRTC's own mandatory DTLS once the peer connection is established. |
-| GL.iNet | Unknown | No adapter exists yet; nothing to state. |
+| PiKVM | HTTPS only | A self-signed certificate, pinned on first use. |
+| GL.iNet | HTTPS only | The same pinning. |
+| NanoKVM | HTTPS or plain HTTP, as the `TlsPolicy` allows | With HTTPS, pinning. HTTPS is off on a stock device, and then the session token and all input cross the network in the clear. |
+| JetKVM | HTTP or HTTPS signaling, then WebRTC | With HTTPS, pinning covers the login and signaling. WebRTC media uses DTLS either way, but its fingerprint travels in the signaling, so cleartext signaling can be intercepted. HTTPS is off on a stock device. |
 
-`flashdk_core::Capabilities::tls_pinnable` reflects this directly: `true` for
-PiKVM, `false` for NanoKVM and JetKVM. A consuming app should render this
-difference visibly, a "hardened" indicator for a pinned connection and a
-plaintext warning where there is none, rather than showing the same padlock icon
-for all four vendors.
+`TlsPolicy::RequireTls` is the default choice and never falls back to cleartext.
+`PreferTls` falls back only when nothing answers on the HTTPS port, and never after a
+certificate failure or for a host that already has a pin. It can still be downgraded on
+first contact by someone who blocks that port. `Device::security()` reports `Tls` or
+`Cleartext`, and an app should show a warning for the second. `tls_pinnable` only says
+that a device can be pinned, not that this connection is. See [decisions.md](decisions.md)
+#11.
+
+Redfish pins in the same way but has not been run against hardware. NanoKVM password
+login is not available, so an app holds a session token it must protect like a password.
 
 ## Trust-on-first-use certificate pinning
 
-PiKVM's certificate is pinned on first connection and any later connection
+A device's certificate is pinned on first connection and any later connection
 presenting a different certificate is rejected, rather than the SDK accepting any
-certificate from any party. See [decisions.md](decisions.md) #7 for why this
+certificate from any party. The rejection is its own error, `CertificateChanged`, which
+carries the new fingerprint so that an app can show it and trust only that one. See [decisions.md](decisions.md) #7 for why this
 replaced outright certificate-acceptance, and for the real trade-off it carries: a
 legitimate device re-key looks identical to interception from the pin's point of
 view. An app built on this SDK needs to surface that ambiguity to a person rather

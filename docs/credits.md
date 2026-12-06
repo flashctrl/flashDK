@@ -24,18 +24,16 @@ nothing but the standard library, so there is nothing here to audit.
 | `flashdk-core` | The workspace's own vendor-neutral crate | Apache-2.0 |
 | `reqwest` | HTTP client (PiKVM, NanoKVM, JetKVM signaling), 0.13 | MIT OR Apache-2.0 |
 | `serde` / `serde_json` | Wire-format (de)serialization | MIT OR Apache-2.0 |
-| `rustls` | TLS, underlying PiKVM's trust-on-first-use pinning | Apache-2.0 OR ISC OR MIT |
+| `rustls` | TLS, underlying trust-on-first-use pinning | Apache-2.0 OR ISC OR MIT |
 | `aws-lc-rs` | `rustls`'s cryptographic provider | ISC AND (Apache-2.0 OR ISC) |
 | `aws-lc-sys` | `aws-lc-rs`'s native bindings | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) |
 | `sha2` | Certificate fingerprinting for pinning | MIT OR Apache-2.0 |
 | `tokio` | Async runtime | MIT |
-| `tokio-tungstenite` | WebSocket client (NanoKVM's HID transport) | MIT |
+| `tokio-tungstenite` | WebSocket client (NanoKVM input, JetKVM signaling) | MIT |
+| `tokio-rustls` | TLS for those WebSockets | MIT OR Apache-2.0 |
 | `futures-util` | Stream/sink combinators for the WebSocket split | MIT OR Apache-2.0 |
 | `str0m` | Sans-IO WebRTC (JetKVM's HID transport) | MIT OR Apache-2.0 |
-| `aes` / `cbc` | AES-CBC, replicating NanoKVM's login encryption | MIT OR Apache-2.0 |
-| `md-5` | Key derivation for the same NanoKVM login scheme | MIT OR Apache-2.0 |
-| `base64` | Encoding for NanoKVM's login and JetKVM's signaling | MIT OR Apache-2.0 |
-| `rand` | Salt generation for the NanoKVM login scheme | MIT OR Apache-2.0 |
+| `base64` | Encoding for JetKVM's signaling | MIT OR Apache-2.0 |
 
 Every licence above is permissive and compatible with this SDK's own Apache-2.0
 licensing and with embedding in a proprietary client. `deny.toml`'s allow list is
@@ -48,6 +46,17 @@ is independently permissive; see [decisions.md](decisions.md) #5 for why this
 crate was chosen over the alternative with a simpler-looking but non-standard
 licence field.
 
+## `flashdk-ffi`
+
+| Crate | Used for | Licence |
+|---|---|---|
+| `uniffi` | Kotlin and Swift bindings | MPL-2.0 |
+| `tokio` | Runtime for the async calls | MIT |
+
+UniFFI is MPL-2.0, a file-level copyleft: changes to UniFFI's own files must be
+shared, and code that uses it need not be. The generated Kotlin also loads through JNA,
+which is dual licensed LGPL-2.1 or Apache-2.0, so an app should choose Apache-2.0.
+
 ## Evaluated and not adopted
 
 No criticism is intended of any of these; each is a reasonable choice for a
@@ -57,7 +66,7 @@ different set of constraints than this project has.
 |---|---|---|
 | `webrtc-rs` | JetKVM's WebRTC transport | Rejected in favour of `str0m`. See [decisions.md](decisions.md) #4. |
 | `ring` | Cryptographic provider for `rustls` | Rejected in favour of `aws-lc-rs`. See [decisions.md](decisions.md) #5. |
-| `native-tls` | HTTP client's TLS backend | Dropped entirely; `rustls` covers the one adapter (PiKVM) that needs TLS at all. See [decisions.md](decisions.md) #6. |
+| `native-tls` | HTTP client's TLS backend | Dropped entirely; `rustls` covers every TLS connection. See [decisions.md](decisions.md) #6. |
 
 ## flashDK's own licence
 
